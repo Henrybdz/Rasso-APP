@@ -167,7 +167,7 @@ home = f'''<section class="hero dark">{ROAD}
       <h3 class="h3">Spéciaux</h3><div class="swatches" role="group" aria-label="Thèmes spéciaux"><button type="button" class="sw-t" style="--c:#FF7A50" data-c="#FF7A50" data-img="img/themes/sunset.webp" data-n="Sunset" data-d="Ciel de fin de journée" aria-pressed="false"><span aria-hidden="true"></span>Sunset</button><button type="button" class="sw-t" style="--c:#E63946" data-c="#E63946" data-img="img/themes/noel.webp" data-n="Noël" data-d="Neige et lumières" aria-pressed="false"><span aria-hidden="true"></span>Noël</button><button type="button" class="sw-t" style="--c:#00E6B8" data-c="#00E6B8" data-img="img/themes/aurore.webp" data-n="Aurore" data-d="Voiles boréales" aria-pressed="false"><span aria-hidden="true"></span>Aurore</button></div>
     </div>
     <div class="themes-vis" aria-live="polite">
-      <div class="theme-card"><img id="theme-logo" src="img/themes/vert.webp" width="320" height="268" alt="Logo Rasso, thème Vert" loading="lazy"><b id="theme-name">Vert</b><span id="theme-desc">Vert signature Rasso</span><i class="theme-bar" aria-hidden="true"></i></div>
+      <div class="theme-card"><img id="theme-logo" src="img/themes/vert.webp" width="320" height="328" alt="Logo Rasso, thème Vert" loading="lazy"><b id="theme-name">Vert</b><span id="theme-desc">Vert signature Rasso</span><i class="theme-bar" aria-hidden="true"></i></div>
       <p class="ui-note">Touche une couleur pour l'essayer.</p>
     </div>
   </div>

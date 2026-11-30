@@ -606,3 +606,6 @@ html.os-desktop .dl-desk{display:flex}
 }
 .chat-h .brand-tile{color:var(--ink);font-size:.85rem}
 .duo-b .h2{font-size:clamp(1.6rem,2.5vw,2.4rem)}
+.theme-card img{aspect-ratio:320/328;width:78%}
+.road-g{align-items:center}
+.road-phone{position:static;justify-self:center;align-self:center}
