@@ -53,12 +53,29 @@
     var act = function (dir) {
       if (busy) return; var card = stack.lastElementChild; if (!card) return; busy = true;
       card.classList.add(dir === 'left' ? 'go-left' : 'go-right');
-      msg.textContent = dir === 'left' ? 'Tu passes au garage suivant.' : 'Demande d’ami envoyée à ' + card.dataset.nom + '. L’amitié commence quand la demande est acceptée.';
+      msg.textContent = dir === 'left' ? 'Tu passes au véhicule suivant.' : 'Tu aimes le véhicule de ' + card.dataset.nom + '. Il ou elle le verra dans son activité.';
       setTimeout(function () { card.classList.remove('go-left', 'go-right'); stack.insertBefore(card, stack.firstElementChild); busy = false; }, 480);
     };
     swipe.querySelectorAll('.sb').forEach(function (b) { b.addEventListener('click', function () { act(b.dataset.dir); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') act('left'); if (e.key === 'ArrowRight') act('right'); });
   }
+
+  // accueil : essayer les thèmes de l'application
+  var themes = $('#themes');
+  if (themes) {
+    var logo = $('#theme-logo'), tn = $('#theme-name'), td = $('#theme-desc');
+    themes.querySelectorAll('.sw-t').forEach(function (b) {
+      b.addEventListener('click', function () {
+        themes.querySelectorAll('.sw-t').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        themes.style.setProperty('--acc', b.dataset.c);
+        logo.src = b.dataset.img; logo.alt = 'Logo Rasso, thème ' + b.dataset.n; tn.textContent = b.dataset.n; td.textContent = b.dataset.d;
+      });
+    });
+  }
+
+  // garage : révéler le classement de la semaine
+  var rv = $('#reveal-btn');
+  if (rv) rv.addEventListener('click', function () { $('#reveal').classList.remove('is-hidden'); });
 
   // progression : démonstration de la barre d'XP
   var xp = $('#xp');

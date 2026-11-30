@@ -555,3 +555,54 @@ html.os-desktop .dl-desk{display:flex}
 .android-steps .steps b{color:var(--ink)}
 .announce a{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .warn,.android-steps .wrap{align-items:flex-start}
+/* ---- Forum, thèmes, classement à révéler (novembre 2026) ---- */
+.t-forum{grid-column:span 6;background:#17181A}
+.t-convoi{grid-column:span 6}
+.t-xp{grid-column:span 12}
+.t-forum>svg{position:absolute;top:10%;right:7%;width:44%;z-index:-1}
+.t-forum>svg path{fill:none;stroke:var(--lime);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.t-forum>svg .b2{stroke:#fff;opacity:.55}
+.t-forum .tile-b{background:linear-gradient(180deg,transparent,#17181A 60%)}
+.v-all{justify-content:center}
+.all-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--coal);border:1.5px solid #3a4a12}
+.all-card svg{flex:none;width:58px;height:58px;padding:12px;border-radius:16px;background:#2A3310;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round}
+.all-card b{display:block;font:800 1.1rem var(--display);font-stretch:110%}.all-card span{color:var(--fog);font-size:.88rem}
+.rw.salon{grid-template-columns:auto 1fr;align-items:center}
+.rw.salon i{grid-row:1/3;font:900 .8rem var(--display);font-style:normal;width:42px;height:42px;border-radius:12px;background:#F2F4EC;color:var(--ink);display:grid;place-items:center}
+.rw.salon b,.rw.salon span{grid-column:2}
+.brand-tile{flex:none;width:46px;height:46px;border-radius:12px;background:#F2F4EC;color:var(--ink);display:grid;place-items:center;font:900 .85rem var(--display)}
+.road-in{display:block}
+.road-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(26px,5vw,72px);align-items:start}
+.road-g .sec-h{position:static;margin-bottom:26px}
+.road-phone{position:sticky;top:110px;width:min(280px,66vw)}
+.reveal{position:relative;width:100%;margin-top:auto}
+.reveal .podium{transition:filter .6s ease,opacity .6s ease}
+.reveal.is-hidden .podium{filter:blur(14px);opacity:.5}
+.reveal-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s ease}
+.reveal-cover span{font:800 1.15rem var(--display);font-stretch:110%}
+.reveal:not(.is-hidden) .reveal-cover{opacity:0;pointer-events:none}
+.themes{padding-block:clamp(52px,7vw,96px);position:relative;overflow:hidden}
+.themes::before{content:"";position:absolute;right:-10%;top:-20%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 22%,transparent),transparent);transition:background .5s ease;pointer-events:none}
+.themes-in{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(26px,5vw,72px);align-items:center}
+.themes-txt{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.themes-txt>p:not(.plate){color:#D2D4CD;max-width:34em}
+.themes mark{background:var(--acc);transition:background-color .4s ease}
+.themes .h3{margin-top:8px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw-t{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 16px 8px 10px;border-radius:999px;background:#1B1C1E;border:1.5px solid var(--line);color:#fff;font:700 .92rem var(--body);cursor:pointer;transition:border-color .2s ease,transform .15s ease}
+.sw-t span{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.sw-t:hover{transform:translateY(-2px)}
+.sw-t[aria-pressed="true"]{border-color:var(--c);background:#232427}
+.themes-vis{display:flex;flex-direction:column;align-items:center;gap:14px}
+.theme-card{width:min(360px,100%);aspect-ratio:4/5;border-radius:32px;background:#0B0B0D;border:1.5px solid var(--acc);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 90px color-mix(in srgb,var(--acc) 25%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;transition:border-color .4s ease,box-shadow .4s ease}
+.theme-card img{width:72%;height:auto;margin-bottom:12px}
+.theme-card b{font:italic 900 1.6rem var(--display);font-stretch:118%;text-transform:uppercase}
+.theme-card span{color:var(--fog)}
+.theme-bar{width:70%;height:8px;border-radius:8px;margin-top:10px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 35%,#fff))}
+@media (max-width:900px){
+  .t-forum,.t-convoi,.t-xp{grid-column:span 12}
+  .themes-in,.road-g{grid-template-columns:minmax(0,1fr)}
+  .road-phone{position:static;margin-inline:auto}
+}
+.chat-h .brand-tile{color:var(--ink);font-size:.85rem}
+.duo-b .h2{font-size:clamp(1.6rem,2.5vw,2.4rem)}
