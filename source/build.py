@@ -7,13 +7,26 @@ import os
 DOMAINE = os.environ.get("RASSO_DOMAINE", "https://rasso.example").rstrip("/")
 APERCU = os.environ.get("RASSO_APERCU") == "1"   # version de démonstration : non indexée par les moteurs
 STORE = "https://apps.apple.com/fr/app/rasso/id6758964694"
+APK = "https://android-install.vercel.app/Rasso.apk"   # version Android bêta (fichier APK, ~32 Mo), hébergée sur Vercel
+ANDROID = "android.html"                                # page d'installation Android
 PIN = '<svg class="pin" viewBox="0 0 100 130" aria-hidden="true"><path d="M50,126 C50,126 8,78 8,48 A42,42 0 1 1 92,48 C92,78 50,126 50,126 Z"/><circle cx="50" cy="48" r="17"/></svg>'
 ARROW = '<svg class="arr" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12 H36 M26 3 L36 12 L26 21"/></svg>'
 STOPS = [("index.html", "Départ"), ("rassemblements.html", "Rassemblements"), ("garage.html", "Garage"), ("communaute.html", "Communauté"),
          ("convois.html", "Convois"), ("progression.html", "Progression"), ("questions.html", "Questions")]
 def plate(t): return f'<p class="plate"><i aria-hidden="true">F</i><span>{t}</span></p>'
-SOON = '<span class="soon" role="note"><i aria-hidden="true"></i>Bientôt sur Android</span>'
-def cta(cls="btn-lime", txt="Télécharger sur l'App Store"): return f'<span class="dl"><a class="btn {cls} btn-lg" href="{STORE}" rel="noopener">{txt}</a>{SOON}</span>'
+def _qr(url, size=96):
+    import qrcode
+    q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0); q.add_data(url); q.make(fit=True)
+    m = q.get_matrix(); n = len(m) + 4
+    d = "".join(f"M{x + 2} {y + 2}h1v1h-1z" for y, r in enumerate(m) for x, v in enumerate(r) if v)
+    return f'<svg class="qr" width="{size}" height="{size}" viewBox="0 0 {n} {n}" shape-rendering="crispEdges" role="img" aria-label="QR code pour télécharger Rasso"><rect width="{n}" height="{n}" fill="#fff"/><path d="{d}" fill="#0F0F12"/></svg>'
+def desk(): return (f'<span class="dl-desk">{_qr(DOMAINE + "/telecharger/")}<span><b>Tu es sur <span class="os-name">ordinateur</span>.</b> '
+                    'Scanne ce code avec ton téléphone : il t’envoie directement sur l’App Store ou sur la version Android.</span></span>')
+def cta(cls="btn-lime", txt="Télécharger sur l'App Store", qr=False, lg=True):
+    s = " btn-lg" if lg else ""
+    return (f'<span class="dl"><a class="btn {cls}{s} dl-ios" href="{STORE}" rel="noopener">{txt}</a>'
+            f'<a class="btn btn-ghost{s} dl-and" href="{ANDROID}">Télécharger sur Android <small class="beta">bêta</small></a>'
+            f'{desk() if qr else ""}</span>')
 def ticks(*li): return '<ul class="ticks">' + "".join(f"<li>{x}</li>" for x in li) + "</ul>"
 
 import hashlib
@@ -53,18 +66,19 @@ def head(fn, title, desc, extra=""):
 <link rel="preload" href="fonts/archivo-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v={V}">
+<script src="js/os.js?v={V}"></script>
 {extra}</head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 '''
 def header(fn):
     li = "".join(f'<li><a href="{f}"{" aria-current=\"page\"" if f == fn else ""}><i aria-hidden="true"></i><span>{l}</span></a></li>' for f, l in STOPS)
-    return f'''<div class="announce" role="note"><div class="wrap announce-in"><i aria-hidden="true"></i><p><b>Rasso arrive bientôt sur Android.</b> <span>En attendant, l'application est disponible sur iPhone.</span></p></div></div>
+    return f'''<div class="announce only-not-ios" role="note"><div class="wrap announce-in"><i aria-hidden="true"></i><p><b>Rasso est disponible en bêta sur Android.</b> <a href="{ANDROID}">Voir comment l'installer</a></p></div></div>
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="index.html" aria-label="Rasso, accueil">{PIN}<span>RASSO</span></a>
     <nav class="route-nav" id="nav" aria-label="Navigation principale"><ol>{li}</ol></nav>
-    <a class="btn btn-lime top-cta" href="{STORE}" rel="noopener">Télécharger</a>
+    <a class="btn btn-lime top-cta" href="telecharger/">Télécharger</a>
     <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav"><span class="sr">Menu</span><i></i><i></i><i></i></button>
   </div>
 </header>
@@ -74,7 +88,7 @@ def nxt(fn):
     i = [f for f, _ in STOPS].index(fn) if fn in dict(STOPS) else -1
     if i < 0: return ""
     if i == len(STOPS) - 1:
-        return f'<section class="next"><div class="wrap next-in"><p>Arrivée</p><a href="{STORE}" rel="noopener"><span>Télécharger Rasso</span>{ARROW}</a>{SOON}</div></section>'
+        return f'<section class="next"><div class="wrap next-in"><p>Arrivée</p><a href="telecharger/"><span>Télécharger Rasso</span>{ARROW}</a></div></section>'
     f, l = STOPS[i + 1]
     return f'<section class="next"><div class="wrap next-in"><p>Étape suivante · {i + 1} sur {len(STOPS) - 1}</p><a href="{f}"><span>{l}</span>{ARROW}</a></div></section>'
 def footer(fn):
@@ -83,9 +97,9 @@ def footer(fn):
 </main>
 <footer class="foot dark">
   <div class="wrap foot-in">
-    <div><a class="brand" href="index.html" aria-label="Rasso, accueil">{PIN}<span>RASSO</span></a><p class="foot-tag">Tous les chemins y mènent.</p>{cta("btn-lime", "Télécharger sur l'App Store").replace("btn-lg", "")}</div>
+    <div><a class="brand" href="index.html" aria-label="Rasso, accueil">{PIN}<span>RASSO</span></a><p class="foot-tag">Tous les chemins y mènent.</p>{cta(lg=False)}</div>
     <nav aria-label="Application"><h3>L'application</h3>{app}</nav>
-    <nav aria-label="Informations"><h3>Informations</h3><a href="questions.html">Questions fréquentes</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a><a href="{STORE}" rel="noopener">Rasso sur l'App Store</a></nav>
+    <nav aria-label="Informations"><h3>Informations</h3><a href="questions.html">Questions fréquentes</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a><a class="dl-ios" href="{STORE}" rel="noopener">Rasso sur l'App Store</a><a class="dl-and" href="{ANDROID}">Rasso sur Android (bêta)</a></nav>
   </div>
   <div class="wrap foot-end"><p>© 2026 Rasso. App Store est une marque d'Apple Inc.</p></div>
 </footer>
@@ -116,7 +130,7 @@ home = f'''<section class="hero dark">{ROAD}
       {plate("Auto · Moto")}
       <h1>Tous les chemins<br>mènent à <mark>Rasso.</mark></h1>
       <p class="lead">Trouve les rassemblements près de toi, montre ton garage, rencontre d'autres passionnés et partez rouler en convoi. Tout Rasso tient dans une seule application.</p>
-      <div class="cta-row">{cta()}<a class="btn btn-ghost btn-lg" href="#video">Voir la vidéo de 30 s</a></div>
+      <div class="cta-row">{cta(qr=True)}<a class="btn btn-ghost btn-lg" href="#video">Voir la vidéo de 30 s</a></div>
     </div>
     <div class="hero-stage">
       <div class="phone">{img("ecran-carte.webp", 720, 1559, "Écran Explorer de Rasso : carte de France avec les rassemblements regroupés par région", lazy=False)}</div>
@@ -125,7 +139,7 @@ home = f'''<section class="hero dark">{ROAD}
       <div class="fl fl-xp" aria-hidden="true"><b>XP</b><i><u></u></i></div>
     </div>
   </div>
-  <div class="wrap"><ul class="hero-facts"><li><b>Auto et moto</b>Une seule communauté pour tous les passionnés</li><li><b>Carte</b>Disponible en France et au Luxembourg, d'autres pays à venir</li><li><b>Convois</b>Roulez ensemble : virages, autoroute ou trajet équilibré</li><li><b>Application</b>Disponible sur iOS, en développement sur Android</li></ul></div>
+  <div class="wrap"><ul class="hero-facts"><li><b>Auto et moto</b>Une seule communauté pour tous les passionnés</li><li><b>Carte</b>Disponible en France et au Luxembourg, d'autres pays à venir</li><li><b>Convois</b>Roulez ensemble : virages, autoroute ou trajet équilibré</li><li><b>Application</b>Disponible sur iOS, et en bêta sur Android</li></ul></div>
 </section>
 
 <section class="bento-s paper">
@@ -342,14 +356,32 @@ FAQ = [("Les rassemblements", [
  ("Les convois et la progression", [
  ("Comment fonctionne un convoi ?", "Un convoi est une balade en groupe avec un point de rendez-vous. Tu choisis un départ, une destination et un type de trajet : virages, autoroute ou équilibré. Tu peux aussi rejoindre un convoi près de toi."),
  ("Comment gagner de l'expérience ?", "Tu gagnes de l'XP en participant à la vie de l'application, par exemple en ajoutant un rasso à tes favoris ou en créant le tien. L'XP fait monter ton niveau, affiché sur ton profil."),
- ("Où télécharger Rasso ?", "Rasso est disponible sur l'App Store pour iPhone. La version Android arrive bientôt."),
- ("Rasso est-il disponible sur Android ?", "Pas encore : la version Android arrive bientôt. En attendant, Rasso est disponible sur iPhone, sur l'App Store.")])]
+ ("Où télécharger Rasso ?", "Sur iPhone, Rasso est disponible sur l'App Store. Sur Android, une version bêta s'installe depuis la page Android du site."),
+ ("Rasso est-il disponible sur Android ?", "Oui, en version bêta. Elle s'installe avec un fichier APK depuis la page Android du site. Elle est encore en développement et peut comporter des bugs : pour une expérience stable, la version iPhone est sur l'App Store.")])]
 fl = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for _, qs in FAQ for q, a in qs]}
 page("questions.html", "Questions fréquentes sur l'application Rasso",
      "Les réponses aux questions sur Rasso : rassemblements auto et moto, création d'un rasso, amis et swipe, rôles, croisements, convois, expérience et téléchargement.",
 f'''<section class="qhero dark"><div class="wrap">{plate("Questions")}<h1>Avant de<br>te <mark>lancer.</mark></h1><p class="lead">Douze réponses courtes pour comprendre Rasso avant de l'installer.</p></div></section>
 <section class="faq paper"><div class="wrap faq-g">{"".join(f'<div class="faq-col"><h2 class="h3">{t}</h2>' + "".join(f"<details{' open' if i == 0 and j == 0 else ''}><summary>{q}</summary><p>{a}</p></details>" for j, (q, a) in enumerate(qs)) + "</div>" for i, (t, qs) in enumerate(FAQ))}</div></section>
 ''', f'<script type="application/ld+json">{json.dumps(fl, ensure_ascii=False)}</script>\n')
+
+# ============ ANDROID (bêta, APK) ============
+page(ANDROID, "Installer Rasso sur Android (bêta)",
+     "Installe la version bêta de Rasso sur Android : télécharge le fichier APK et suis les trois étapes. Sur iPhone, Rasso est sur l'App Store.",
+f'''<section class="qhero dark">{ROAD}<div class="wrap">{plate("Android · bêta")}<h1>Rasso sur<br><mark>Android.</mark></h1>
+<p class="lead">La version Android est en développement. Tu peux déjà l'installer en bêta : rassemblements, garage, messagerie et convois, sur ton téléphone Android.</p>
+<p class="ios-note only-ios">Tu es sur iPhone : la version stable de Rasso t'attend sur l'App Store. <a class="btn btn-lime" href="{STORE}" rel="noopener">Télécharger sur l'App Store</a></p>
+<div class="cta-row only-not-ios"><a class="btn btn-lime btn-lg" href="{APK}" rel="noopener" type="application/vnd.android.package-archive">Télécharger l'APK <small class="beta">~32 Mo</small></a></div>
+<span class="only-not-ios">{desk().replace("dl-desk", "dl-desk dl-desk-and").replace("il t’envoie directement sur l’App Store ou sur la version Android", "il ouvre cette page sur ton Android")}</span>
+<aside class="warn" role="note"><p class="plate plate--warn"><i aria-hidden="true">!</i><span>Important</span></p>
+<h2 class="h3">Version Android pas encore stable à 100&nbsp;%</h2>
+<p>L'APK Android est une <strong>bêta</strong>. Elle n'est pas encore entièrement fiable et <strong>peut comporter des bugs</strong> (plantages, affichage, notifications, croisements). Pour une expérience complète et stable, préfère la version <strong>iPhone sur l'App Store</strong>.</p></aside>
+</div></section>
+<section class="paper android-steps only-not-ios"><div class="wrap">{plate("Installation")}<h2 class="h2">Installer l'APK en 3 gestes.</h2>
+<ol class="steps"><li><b>Télécharge</b><span>Appuie sur « Télécharger l'APK » pour récupérer le fichier Rasso.apk.</span></li>
+<li><b>Autorise</b><span>Si Android le demande, autorise l'installation d'applications depuis ton navigateur ou ton gestionnaire de fichiers.</span></li>
+<li><b>Installe</b><span>Ouvre Rasso.apk, appuie sur Installer, puis lance l'application.</span></li></ol></div></section>
+''')
 
 # ============ LÉGAL ============
 T = lambda s: f'<span class="todo">{s}</span>'
@@ -369,7 +401,7 @@ f'''<section class="legal paper"><div class="wrap"><h1>Confidentialité</h1>
 <h2>Tes droits</h2><p>Conformément au RGPD, tu disposes d’un droit d’accès, de rectification, d’effacement, d’opposition, de limitation et de portabilité. Pour l’exercer : {T("adresse e-mail du responsable de traitement")}. Tu peux aussi saisir la CNIL (cnil.fr).</p>
 <h2>Responsable de traitement</h2><p>{T("Raison sociale et adresse")}</p></div></section>''')
 
-urls = [f for f, _ in STOPS] + ["mentions-legales.html", "confidentialite.html"]
+urls = [f for f, _ in STOPS] + [ANDROID, "mentions-legales.html", "confidentialite.html"]
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f'  <url><loc>{DOMAINE}/{"" if u == "index.html" else u}</loc><lastmod>2026-11-16</lastmod></url>\n' for u in urls) + "</urlset>\n")
 (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n" if APERCU else f"User-agent: *\nAllow: /\n\nSitemap: {DOMAINE}/sitemap.xml\n")

@@ -532,3 +532,26 @@ h1 mark{display:inline-block}
 
 /* dégradé calé sur la bordure : supprime les liserés aux extrémités des boutons */
 .btn,.sb,.chip{background-origin:border-box}
+/* ---- Téléchargement selon l'appareil (js/os.js pose data-os sur <html>) ---- */
+.beta{font:800 .66rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:999px;background:rgba(176,242,10,.16);color:var(--lime)}
+.btn-lime .beta{background:rgba(15,15,18,.14);color:var(--ink)}
+html[data-os="ios"] .dl-and,html[data-os="ios"] .only-not-ios{display:none !important}
+html[data-os="android"] .dl-ios{display:none !important}
+.only-ios{display:none}
+html[data-os="ios"] .only-ios{display:flex}
+.dl-desk{display:none;align-items:center;gap:14px;max-width:420px;padding:10px 16px 10px 10px;border-radius:18px;background:#1B1C1E;border:1.5px solid var(--line);color:var(--fog);font-size:.86rem;line-height:1.45}
+.dl-desk b{color:#fff;font-weight:800}
+.dl-desk .qr{flex:none;width:88px;height:88px;border-radius:10px}
+html.os-desktop .dl-desk{display:flex}
+.foot .dl-desk{display:none !important}
+.ios-note{flex-direction:column;align-items:flex-start;gap:14px;max-width:560px;padding:18px 20px;border-radius:20px;background:#1B1C1E;border:1.5px solid var(--lime);color:#fff;font-weight:700}
+.warn{max-width:720px;margin-top:8px;padding:20px 22px;border-radius:20px;background:#1B1C1E;border:1.5px solid #4a4d4f;display:flex;flex-direction:column;gap:10px}
+.warn p{color:var(--fog)}
+.warn strong{color:#fff}
+.plate--warn i{background:#FFB020 !important;color:var(--ink) !important}
+.android-steps{padding-block:clamp(40px,6vw,80px)}
+.android-steps .wrap{display:flex;flex-direction:column;gap:18px;max-width:760px}
+.android-steps .steps li{color:#33362F;border-top-color:#d6d8cf}
+.android-steps .steps b{color:var(--ink)}
+.announce a{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.warn,.android-steps .wrap{align-items:flex-start}
